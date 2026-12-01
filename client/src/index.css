@@ -1,0 +1,208 @@
+@import 'tailwindcss';
+
+/*
+  Design idea: an engineering student's notebook.
+  Cool graph-paper background, ballpoint-blue ink, and one bold element:
+  the yellow highlighter, used only where the AI points back to your notes.
+*/
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', sans-serif;
+
+  --color-paper: #f6f8fb;
+  --color-grid: #e3e9f3;
+  --color-line: #d5ddea;
+  --color-ink: #1b2a4e;
+  --color-ink-soft: #55627f;
+  --color-pen: #2b4fd8;
+  --color-pen-dark: #1f3bb0;
+  --color-marker: #ffe14d;
+  --color-margin: #e0484e;
+  --color-ok: #17845a;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-paper font-sans text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-pen text-white hover:bg-pen-dark;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-ink hover:border-ink-soft;
+  }
+  .btn-ghost {
+    @apply text-ink-soft hover:bg-grid hover:text-ink;
+  }
+  .btn-danger {
+    @apply text-margin hover:bg-margin/10;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/70 focus:border-pen focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-ink;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-white;
+  }
+
+  /* Buttons: combine the base with a variant, e.g. className="btn btn-primary" */
+
+  /* Graph paper, like the back pages of a lab notebook */
+  .graph-paper {
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Ruled lines + red margin, used for excerpts quoted from the user's notes */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      transparent 0 27px,
+      var(--color-grid) 27px 28px
+    );
+    line-height: 28px;
+    border-left: 2px solid color-mix(in srgb, var(--color-margin) 55%, transparent);
+  }
+
+  /* The highlighter stroke */
+  .marker {
+    background-image: linear-gradient(
+      100deg,
+      transparent 0.2em,
+      var(--color-marker) 0.25em,
+      var(--color-marker) calc(100% - 0.25em),
+      transparent calc(100% - 0.2em)
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 70%;
+    background-position: 0 70%;
+    padding: 0 0.15em;
+    border-radius: 0.2em;
+  }
+
+  /* use together with .marker: className="marker citation" */
+  .citation {
+    @apply mx-0.5 cursor-pointer px-1 align-baseline text-[0.85em] font-bold text-ink no-underline;
+  }
+}
+
+/* The single animated moment on the landing page */
+@keyframes swipe {
+  from {
+    background-size: 0% 70%;
+  }
+  to {
+    background-size: 100% 70%;
+  }
+}
+.marker-animate {
+  animation: swipe 900ms cubic-bezier(0.3, 0.7, 0.4, 1) 600ms both;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: '▍';
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+  color: var(--color-pen);
+}
+
+/* Flashcard flip */
+.flip-card {
+  perspective: 1200px;
+}
+.flip-inner {
+  transition: transform 450ms ease;
+  transform-style: preserve-3d;
+}
+.flip-card.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker-animate {
+    animation: none;
+  }
+  .flip-inner {
+    transition: none;
+  }
+}
+
+/* Markdown rendered from AI answers */
+.prose-answer {
+  @apply text-[15px] leading-7 text-ink;
+}
+.prose-answer p {
+  @apply my-2;
+}
+.prose-answer ul {
+  @apply my-2 list-disc pl-5;
+}
+.prose-answer ol {
+  @apply my-2 list-decimal pl-5;
+}
+.prose-answer li {
+  @apply my-1;
+}
+.prose-answer h1,
+.prose-answer h2,
+.prose-answer h3 {
+  @apply mt-4 mb-2 text-base font-bold;
+}
+.prose-answer strong {
+  @apply font-bold;
+}
+.prose-answer code {
+  @apply rounded bg-grid px-1 py-0.5 font-mono text-[0.85em];
+}
+.prose-answer pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-ink p-3 text-sm text-white;
+}
+.prose-answer pre code {
+  @apply bg-transparent p-0 text-white;
+}
+.prose-answer table {
+  @apply my-3 w-full border-collapse text-sm;
+}
+.prose-answer th,
+.prose-answer td {
+  @apply border border-line px-2 py-1 text-left;
+}
+.prose-answer th {
+  @apply bg-paper font-semibold;
+}
+.prose-answer a:not(.citation) {
+  @apply text-pen underline;
+}

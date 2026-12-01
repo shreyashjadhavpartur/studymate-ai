@@ -1,0 +1,23 @@
+# Runs the app + a local MongoDB with one command:
+#   docker compose up --build
+# Then open http://localhost:5000
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+
+  app:
+    build: .
+    ports:
+      - '5000:5000'
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/studymate
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      CLIENT_URL: http://localhost:5000
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
